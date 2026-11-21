@@ -1,0 +1,31 @@
+# Keystores & Credentials
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Gradle & Build Outputs
+.gradle/
+build/
+app/build/
+*/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE & Local Environment
+.androidide/
+.idea/
+*.iml
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS & Temporary / Dump Files
+.DS_Store
+Thumbs.db
+*repomix*
+*.log
+*.tmp

@@ -1,0 +1,26 @@
+<resources>
+    <color name="oneui_background">#0D0F14</color>
+    <color name="oneui_surface">#1C1F27</color>
+    <color name="oneui_surface_alt">#282D37</color>
+    <color name="oneui_text_primary">#F4F5F8</color>
+    <color name="oneui_text_secondary">#BEC3CD</color>
+    <color name="oneui_text_tertiary">#9299A7</color>
+    <color name="oneui_border">#303540</color>
+    <color name="oneui_accent">#9BBEFF</color>
+    <color name="oneui_accent_on">#0D172C</color>
+    <color name="oneui_accent_subtle">#283A58</color>
+    <color name="oneui_positive">#78E4BD</color>
+    <color name="oneui_negative">#FF7B72</color>
+    <color name="oneui_warning">#F4C382</color>
+    <color name="oneui_warning_subtle">#3B2E1E</color>
+    <color name="oneui_ripple">#339BBEFF</color>
+    <color name="oneui_widget_background">#272D36</color>
+    <color name="oneui_doc_section_title">#A6B8FF</color>
+    <color name="oneui_doc_key">#E6E8EE</color>
+    <color name="oneui_doc_body">#B2B6C2</color>
+    <color name="oneui_doc_bullet">#787D8C</color>
+    <color name="oneui_doc_code">#D4D8E2</color>
+    <color name="oneui_doc_divider">#14FFFFFF</color>
+    <color name="ic_launcher_bg">#FF000000</color>
+    <color name="ic_launcher_fg">#FFFFFFFF</color>
+</resources>

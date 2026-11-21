@@ -1,0 +1,5 @@
+<resources>
+    <!-- Samsung / Android 12+ wallpaper palette; fallback in values/colors.xml -->
+    <color name="oneui_accent">@android:color/system_accent1_600</color>
+    <color name="oneui_widget_dynamic_off">@android:color/system_accent1_100</color>
+</resources>

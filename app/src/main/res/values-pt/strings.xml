@@ -1,0 +1,151 @@
+<resources>
+    <string name="app_name">Bypass Charging</string>
+    <string name="app_signature">Exclusivo para dispositivos Samsung</string>
+
+    <string name="title_bypass_charging">Bypass Charging</string>
+    <string name="health_placeholder">Saúde: --%</string>
+    <string name="current_placeholder">Corrente: -- mA</string>
+
+    <string name="current_label">Corrente: %s</string>
+    <string name="health_label">Saúde: %1$d%% (%2$d mAh)</string>
+    <string name="current_empty">Corrente: --</string>
+    <string name="error_battery">Não foi possível ler as informações da bateria.</string>
+    <string name="tip_toast">Dica: adicione o botão Bypass ao Painel rápido para facilitar o acesso.</string>
+    <string name="bypass_error_root">Erro: falha ao executar o comando root.</string>
+
+    <string name="setup_title">Configuração inicial</string>
+    <string name="perm_root_title">Acesso root</string>
+    <string name="perm_root_desc">Necessário para alterar os parâmetros de carregamento do kernel.</string>
+    <string name="tutorial_desc">Para acessar o Bypass rapidamente, adicione o botão ao Painel rápido:</string>
+    <string name="btn_open_panel">ABRIR PAINEL RÁPIDO</string>
+    <string name="btn_continue">Continuar para o aplicativo</string>
+    <string name="toast_requesting_root">Verificando o acesso root…</string>
+    <string name="toast_root_denied">O acesso root não foi concedido. Autorize no KernelSU ou Magisk e volte ao aplicativo.</string>
+    <string name="toast_edit_panel">Edite o Painel rápido e adicione o botão \'Bypass\'.</string>
+    <string name="toast_manual_panel">Deslize para baixo para abrir o painel de notificações manualmente.</string>
+
+    <string name="bypass_on">Bypass ON</string>
+    <string name="bypass_off">Bypass OFF</string>
+    <string name="bypass_activated">Bypass ATIVADO</string>
+    <string name="bypass_deactivated">Bypass DESACTIVADO</string>
+    <string name="tile_error_root">Erro: Falha no Root</string>
+
+    <string name="info_html" formatted="false"><![CDATA[
+        Alimenta o dispositivo diretamente pelo carregador conectado enquanto interrompe o carregamento da bateria.<br><br>
+        <b>Benefícios</b><br>
+        • <b>Menor temperatura:</b> Elimina o calor gerado pelo processo de carregamento.<br>
+        • <b>Saúde da bateria:</b> Reduz o estresse térmico e os ciclos de carga desnecessários.<br>
+        • <b>Desempenho sustentado:</b> Minimiza a redução térmica de frequências (<i>thermal throttling</i>) ao jogar conectado à tomada.<br><br>
+        <b>Segurança e comportamento</b><br>
+        • <b>Limite de 20%:</b> Requer cabo conectado e pelo menos 20% de bateria para ativar.<br>
+        • <b>Corrente em repouso:</b> Uma vez estabilizado, a corrente oscila perto de 0 mA (geralmente entre -40 mA e +40 mA).
+    ]]></string>
+
+    <string name="info_html_both" formatted="false"><![CDATA[
+        Alimenta o dispositivo diretamente pelo carregador conectado enquanto interrompe o carregamento da bateria.<br><br>
+
+        <b>1. Modo nativo (USB-PD PPS)</b><br>
+        • <b>Funcionamento:</b> Ativa a configuração nativa <i>pass_through</i> da One UI (gerenciada pelo <i>sdhms</i>) e desativa temporariamente o <i>Game Tools</i> para mantê-lo ativo fora dos jogos.<br>
+        • <b>Carregador:</b> Requer um carregador com fio <b>USB-PD PPS</b> (a Samsung recomenda 25 W ou superior). Sem PPS, esta opção permanecerá bloqueada.<br>
+        • <b>Desativação:</b> O carregamento é retomado automaticamente sem desconectar o cabo.<br><br>
+
+        <b>2. Modo kernel (Sysfs)</b><br>
+        • <b>Funcionamento:</b> Grava no nó <i>test_mode</i> (CHARGING_OFF) do driver <i>sec_battery</i> para instruir diretamente o PMIC a interromper o carregamento.<br>
+        • <b>Carregador:</b> Compatível com qualquer carregador com fio, com ou sem PPS.<br>
+        • <b>Limite de potência:</b> Ao operar sem PPS, a entrada fica restrita à potência padrão (geralmente até 15 W ou menos, dependendo do modelo e do carregador). Sob carga exigente, se o consumo ultrapassar esse limite, o sistema usará a diferença da bateria e a porcentagem diminuirá.<br>
+        • <b>Reconexão necessária:</b> Ao desativá-lo, você deve desconectar e reconectar o cabo USB para retomar o carregamento.<br><br>
+
+        <b>Benefícios</b><br>
+        • <b>Menor temperatura:</b> Elimina o calor gerado pelo processo de carregamento.<br>
+        • <b>Saúde da bateria:</b> Reduz o estresse térmico e os ciclos de carga desnecessários.<br>
+        • <b>Desempenho sustentado:</b> Minimiza a redução térmica de frequências (<i>thermal throttling</i>) ao jogar conectado à tomada.<br><br>
+
+        <b>Segurança e comportamento</b><br>
+        • <b>Limite de 20%:</b> Ambos os modos exigem cabo conectado e pelo menos 20% de bateria para ativar. Se o nível cair abaixo disso após a ativação, o bypass continua funcionando, mas será necessário superar esse limite para ligá-lo novamente.<br>
+        • <b>Déficit de energia:</b> Se o consumo do sistema superar a potência do carregador (comum em carregadores lentos sem PPS), o dispositivo usará a diferença da bateria e a porcentagem diminuirá.<br>
+        • <b>Corrente em repouso e transição:</b> Uma vez estabilizado, a corrente oscila perto de 0 mA (geralmente entre -40 mA e +40 mA). Ao ativar o modo nativo durante o carregamento rápido, o PMIC reduz progressivamente a tensão PPS por ~60–90 s antes de entrar em <i>BYPASS_MODE</i>, de modo que a leitura mostrará corrente de carga decrescente durante esse intervalo.<br>
+        • <b>Redefinição automática:</b> Ao desconectar o cabo ou reiniciar o aparelho, o bypass é desativado e o Game Booster (<i>Game Tools</i>) volta ao estado original.
+    ]]></string>
+
+    <string name="info_html_pass_through" formatted="false"><![CDATA[
+        Alimenta o dispositivo diretamente pelo carregador conectado enquanto interrompe o carregamento da bateria.<br><br>
+
+        <b>Modo nativo (USB-PD PPS)</b><br>
+        • <b>Funcionamento:</b> Ativa a configuração nativa <i>pass_through</i> da One UI (gerenciada pelo <i>sdhms</i>) e desativa temporariamente o <i>Game Tools</i> para mantê-lo ativo fora dos jogos.<br>
+        • <b>Carregador:</b> Requer um carregador com fio <b>USB-PD PPS</b> (a Samsung recomenda 25 W ou superior). Sem PPS, esta opção permanecerá bloqueada.<br>
+        • <b>Desativação:</b> O carregamento é retomado automaticamente sem desconectar o cabo.<br><br>
+
+        <b>Benefícios</b><br>
+        • <b>Menor temperatura:</b> Elimina o calor gerado pelo processo de carregamento.<br>
+        • <b>Saúde da bateria:</b> Reduz o estresse térmico e os ciclos de carga desnecessários.<br>
+        • <b>Desempenho sustentado:</b> Minimiza a redução térmica de frequências (<i>thermal throttling</i>) ao jogar conectado à tomada.<br><br>
+
+        <b>Segurança e comportamento</b><br>
+        • <b>Limite de 20%:</b> Requer cabo conectado e pelo menos 20% de bateria para ativar. Se o nível cair abaixo disso após a ativação, o bypass continua funcionando, mas será necessário superar esse limite para ligá-lo novamente.<br>
+        • <b>Corrente em repouso e transição:</b> Uma vez estabilizado, a corrente oscila perto de 0 mA (geralmente entre -40 mA e +40 mA). Ao ativar o modo nativo durante o carregamento rápido, o PMIC reduz progressivamente a tensão PPS por ~60–90 s antes de entrar em <i>BYPASS_MODE</i>, de modo que a leitura mostrará corrente de carga decrescente durante esse intervalo.<br>
+        • <b>Redefinição automática:</b> Ao desconectar o cabo ou reiniciar o aparelho, o bypass é desativado e o Game Booster (<i>Game Tools</i>) volta ao estado original.
+    ]]></string>
+
+    <string name="info_html_test_mode" formatted="false"><![CDATA[
+        Alimenta o dispositivo diretamente pelo carregador conectado enquanto interrompe o carregamento da bateria.<br><br>
+
+        <b>Modo kernel (Sysfs)</b><br>
+        • <b>Funcionamento:</b> Grava no nó <i>test_mode</i> (CHARGING_OFF) do driver <i>sec_battery</i> para instruir diretamente o PMIC a interromper o carregamento.<br>
+        • <b>Carregador:</b> Compatível com qualquer carregador com fio, com ou sem PPS.<br>
+        • <b>Limite de potência:</b> Ao operar sem PPS, a entrada fica restrita à potência padrão (geralmente até 15 W ou menos, dependendo do modelo e do carregador). Sob carga exigente, se o consumo ultrapassar esse limite, o sistema usará a diferença da bateria e a porcentagem diminuirá.<br>
+        • <b>Reconexão necessária:</b> Ao desativá-lo, você deve desconectar e reconectar o cabo USB para retomar o carregamento.<br><br>
+
+        <b>Benefícios</b><br>
+        • <b>Menor temperatura:</b> Elimina o calor gerado pelo processo de carregamento.<br>
+        • <b>Saúde da bateria:</b> Reduz o estresse térmico e os ciclos de carga desnecessários.<br>
+        • <b>Desempenho sustentado:</b> Minimiza a redução térmica de frequências (<i>thermal throttling</i>) ao jogar conectado à tomada.<br><br>
+
+        <b>Segurança e comportamento</b><br>
+        • <b>Limite de 20%:</b> Requer cabo conectado e pelo menos 20% de bateria para ativar. Se o nível cair abaixo disso após a ativação, o bypass continua funcionando, mas será necessário superar esse limite para ligá-lo novamente.<br>
+        • <b>Déficit de energia:</b> Se o consumo do sistema superar a potência do carregador (comum em carregadores lentos sem PPS), o dispositivo usará a diferença da bateria e a porcentagem diminuirá.<br>
+        • <b>Corrente em repouso e redefinição:</b> Uma vez estabilizado, a corrente oscila perto de 0 mA (geralmente entre -40 mA e +40 mA). Ao desconectar o cabo ou reiniciar o aparelho, o bypass é desativado automaticamente.
+    ]]></string>
+
+    <string name="pass_through_title">Modo nativo (USB-PD PPS)</string>
+    <string name="pass_through_subtitle">Controle da One UI (GameBooster) · Bypass via hardware até 25 W</string>
+    <string name="pass_through_subtitle_adjusting">Ajustando tensão USB-PD PPS… (estabilizando Bypass)</string>
+    <string name="pass_through_subtitle_bypass_active">Bypass ativo no hardware (BYPASS_MODE)</string>
+    <string name="test_mode_title">Modo kernel (Sysfs)</string>
+    <string name="test_mode_subtitle">Nó test_mode · Sem PPS, até 15 W · Reconecte para carregar</string>
+    <string name="no_bypass_method">Nenhum método de bypass compatível foi encontrado neste dispositivo.</string>
+    <string name="shortcut_island_title">Botão do Painel rápido e widget</string>
+    <string name="shortcut_island_desc">Os dois métodos estão disponíveis. Escolha qual será controlado pelo botão do Painel rápido e pelo widget da tela inicial. Se o carregador não for compatível com USB-PD PPS, use o modo kernel.</string>
+    <string name="shortcut_opt_pass_through">Modo nativo (Recomendado · USB-PD PPS)</string>
+    <string name="shortcut_opt_test_mode">Modo kernel (Qualquer carregador · Sem PPS)</string>
+    <string name="widget_config_title">Aparência do widget</string>
+    <string name="widget_config_dynamic_color">Usar a cor do tema do sistema</string>
+    <string name="widget_config_save">Salvar</string>
+
+    <string name="subtitle_blocked_no_charger">Conecte um carregador com fio para ativar</string>
+    <string name="subtitle_blocked_wireless">Carregamento sem fio não compatível · Conecte um cabo</string>
+    <string name="subtitle_blocked_pps_required">É necessário um carregador USB-PD PPS</string>
+    <string name="subtitle_blocked_low_battery">Bateria: %1$d%% · Mínimo necessário: %2$d%%</string>
+    <string name="subtitle_active_low_battery">Ativo com %1$d%% · É necessário ≥ %2$d%% para reativar</string>
+
+    <string name="toast_blocked_no_charger_pt">Conecte um carregador USB-PD PPS com fio para ativar o modo nativo.</string>
+    <string name="toast_blocked_no_charger_tm">Conecte um carregador com fio para ativar o Bypass.</string>
+    <string name="toast_blocked_wireless">O Bypass Charging requer um carregador com fio. O carregamento sem fio não é compatível.</string>
+    <string name="toast_blocked_pps_required">Seu carregador não é compatível com USB-PD PPS, necessário para o modo nativo.</string>
+    <string name="toast_blocked_pps_fallback_hint">Seu carregador não é compatível com USB-PD PPS. Tente usar o modo kernel (test_mode).</string>
+    <string name="toast_blocked_low_battery">A bateria está em %1$d%%. É necessário ter pelo menos %2$d%% para ativar o Bypass.</string>
+    <string name="oneui_header_category">GERENCIAMENTO DE ENERGIA</string>
+    <string name="oneui_battery_summary">Estado da bateria</string>
+    <string name="oneui_section_controls">Controles de carregamento</string>
+    <string name="oneui_control_hint">Escolha um método disponível para pausar o carregamento da bateria.</string>
+    <string name="oneui_section_details">Sobre o Bypass Charging</string>
+    <string name="oneui_setup_eyebrow">PRIMEIROS PASSOS</string>
+    <string name="oneui_setup_description">Conceda as permissões necessárias para controlar o carregamento da bateria.</string>
+    <string name="oneui_setup_quick_access">Acesso rápido</string>
+    <string name="oneui_widget_eyebrow">PERSONALIZAÇÃO</string>
+    <string name="oneui_widget_description">Personalize o widget do Bypass na tela inicial.</string>
+    <string name="oneui_widget_color_hint">Combine a cor do widget com o tema do sistema.</string>
+    <string name="conflict_banner_title">Modo nativo desativado externamente</string>
+    <string name="conflict_banner_body_pkg">%1$s alterou a configuração pass_through de volta para 0. Abra esse aplicativo e desative o controle de Pass-Through ou perfis por app para evitar o conflito.</string>
+    <string name="conflict_banner_body_unknown">Outro aplicativo ou processo externo alterou a configuração pass_through de volta para 0 enquanto o modo nativo estava ativo.</string>
+    <string name="btn_dismiss_conflict">Entendi</string>
+</resources>

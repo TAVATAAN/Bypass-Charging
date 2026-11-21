@@ -1,0 +1,30 @@
+<resources>
+    <!-- One UI inspired neutral tokens; no hardcoded black surfaces in layouts -->
+    <color name="oneui_background">#F6F7FA</color>
+    <color name="oneui_surface">#FFFFFFFF</color>
+    <color name="oneui_surface_alt">#EDF0F6</color>
+    <color name="oneui_text_primary">#181B22</color>
+    <color name="oneui_text_secondary">#606773</color>
+    <color name="oneui_text_tertiary">#7F8693</color>
+    <color name="oneui_border">#E4E8EE</color>
+    <color name="oneui_accent">#356EE8</color>
+    <color name="oneui_accent_on">#FFFFFFFF</color>
+    <color name="oneui_accent_subtle">#E8F0FF</color>
+    <color name="oneui_positive">#188665</color>
+    <color name="oneui_negative">#D9383A</color>
+    <color name="oneui_warning">#A56921</color>
+    <color name="oneui_warning_subtle">#FFF3E0</color>
+    <color name="oneui_ripple">#18356EE8</color>
+    <color name="oneui_widget_background">#EAEDF3</color>
+    <color name="oneui_widget_dynamic_on">#FFFFFFFF</color>
+    <color name="oneui_widget_dynamic_off">#DCE8FF</color>
+    <color name="oneui_widget_dynamic_unavailable">#99FFFFFF</color>
+    <color name="oneui_doc_section_title">#2B5CE6</color>
+    <color name="oneui_doc_key">#1F2430</color>
+    <color name="oneui_doc_body">#505766</color>
+    <color name="oneui_doc_bullet">#8A92A3</color>
+    <color name="oneui_doc_code">#2C3342</color>
+    <color name="oneui_doc_divider">#14000000</color>
+    <color name="ic_launcher_bg">#FFFFFFFF</color>
+    <color name="ic_launcher_fg">#FF000000</color>
+</resources>
