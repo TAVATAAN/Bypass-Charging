@@ -7,9 +7,13 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Switch
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.tavataan.bypass.backend.BackendCategory
+import com.tavataan.bypass.backend.NoRootController
+import com.tavataan.bypass.backend.PassThroughHelperClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -21,6 +25,13 @@ class PermissionsActivity : ComponentActivity() {
     private lateinit var layoutTutorial: LinearLayout
     private lateinit var switchOpenPanel: Switch
     private lateinit var btnContinue: Button
+    private lateinit var tvNoRootSetupDesc: TextView
+    private lateinit var tvNoRootSetupStatus: TextView
+    private lateinit var layoutNoRootSetupActions: LinearLayout
+    private lateinit var btnNoRootShizukuInstall: Button
+    private lateinit var btnNoRootShizukuDirect: Button
+    private lateinit var btnNoRootAdbExport: Button
+    private lateinit var btnNoRootContinue: Button
     private var rootCheckJob: Job? = null
     private var uiInitialized = false
     private var updatingRootSwitch = false
@@ -37,29 +48,39 @@ class PermissionsActivity : ComponentActivity() {
 
         lifecycleScope.launch(Dispatchers.Main) {
             RootHandler.init(applicationContext)
+            NoRootController.init(applicationContext)
             // 1. Verificación Rápida: ¿El usuario ya terminó el tutorial antes?
             val prefs = getSharedPreferences("AppConfig", Context.MODE_PRIVATE)
             val isSetupCompleted = prefs.getBoolean("SETUP_COMPLETED", false)
 
             if (isSetupCompleted) {
-                // 2. Si ya terminó, verificamos Root en segundo plano y aseguramos sondeo de capacidades (ej. actualización desde v1.5)
-                val hasRoot = withContext(Dispatchers.IO) {
-                    val granted = RootHandler.isRootGranted()
-                    if (granted) {
-                        RootHandler.ensureCapabilitiesDetected()
+                val category = NoRootController.getOperationCategory(applicationContext)
+                if (category == BackendCategory.NO_ROOT) {
+                    val noRootReady = withContext(Dispatchers.IO) {
+                        NoRootController.hasAnyNoRootExecutorReady(applicationContext)
                     }
-                    granted
-                }
+                    if (noRootReady) {
+                        goToMain()
+                        return@launch
+                    }
+                } else {
+                    // 2. Si ya terminó en Root, verificamos Root en segundo plano y aseguramos sondeo de capacidades
+                    val hasRoot = withContext(Dispatchers.IO) {
+                        val granted = RootHandler.isRootGranted()
+                        if (granted) {
+                            RootHandler.ensureCapabilitiesDetected()
+                        }
+                        granted
+                    }
 
-                if (hasRoot) {
-                    // CASO PERFECTO: Tiene todo listo.
-                    // Saltamos directo sin mostrar NADA de esta pantalla.
-                    goToMain()
-                    return@launch
+                    if (hasRoot) {
+                        goToMain()
+                        return@launch
+                    }
                 }
             }
 
-            // CASO PENDIENTE: O no terminó el tutorial, o perdió el Root.
+            // CASO PENDIENTE: O no terminó el tutorial, o perdió el Root/No-Root.
             // Recién ahora "pintamos" la interfaz del tutorial.
             initializeUI()
         }
@@ -67,8 +88,11 @@ class PermissionsActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (uiInitialized && !switchRoot.isChecked) {
-            checkRootAndUpdateUI(userInitiated = false)
+        if (uiInitialized) {
+            if (!switchRoot.isChecked) {
+                checkRootAndUpdateUI(userInitiated = false)
+            }
+            refreshNoRootStatus()
         }
     }
 
@@ -81,9 +105,17 @@ class PermissionsActivity : ComponentActivity() {
         layoutTutorial = findViewById(R.id.layout_tutorial)
         switchOpenPanel = findViewById(R.id.switch_open_panel)
         btnContinue = findViewById(R.id.btn_continue)
+        tvNoRootSetupDesc = findViewById(R.id.tv_no_root_setup_desc)
+        tvNoRootSetupStatus = findViewById(R.id.tv_no_root_setup_status)
+        layoutNoRootSetupActions = findViewById(R.id.layout_no_root_setup_actions)
+        btnNoRootShizukuInstall = findViewById(R.id.btn_no_root_shizuku_install)
+        btnNoRootShizukuDirect = findViewById(R.id.btn_no_root_shizuku_direct)
+        btnNoRootAdbExport = findViewById(R.id.btn_no_root_adb_export)
+        btnNoRootContinue = findViewById(R.id.btn_no_root_continue)
         uiInitialized = true
 
         setupListeners()
+        refreshNoRootStatus()
 
         // Iniciamos la lógica visual del tutorial
         checkRootAndUpdateUI(userInitiated = false)
@@ -114,10 +146,71 @@ class PermissionsActivity : ComponentActivity() {
         }
 
         btnContinue.setOnClickListener {
+            NoRootController.setOperationCategory(applicationContext, BackendCategory.ROOT)
             val prefs = getSharedPreferences("AppConfig", Context.MODE_PRIVATE)
             prefs.edit().putBoolean("SETUP_COMPLETED", true).apply()
             goToMain()
         }
+
+        btnNoRootShizukuInstall.setOnClickListener {
+            btnNoRootShizukuInstall.isEnabled = false
+            btnNoRootShizukuInstall.setText(R.string.no_root_helper_installing)
+            NoRootSetupHelper.installHelperViaShizuku(this, lifecycleScope) { ok, message ->
+                btnNoRootShizukuInstall.isEnabled = true
+                btnNoRootShizukuInstall.setText(R.string.no_root_btn_shizuku_install)
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                refreshNoRootStatus()
+                if (ok) {
+                    NoRootController.setOperationCategory(applicationContext, BackendCategory.NO_ROOT)
+                    getSharedPreferences("AppConfig", Context.MODE_PRIVATE)
+                        .edit().putBoolean("SETUP_COMPLETED", true).apply()
+                    goToMain()
+                }
+            }
+        }
+
+        btnNoRootShizukuDirect.setOnClickListener {
+            NoRootSetupHelper.enableDirectShizuku(this) { ok, err ->
+                if (ok) {
+                    refreshNoRootStatus()
+                    getSharedPreferences("AppConfig", Context.MODE_PRIVATE)
+                        .edit().putBoolean("SETUP_COMPLETED", true).apply()
+                    goToMain()
+                } else if (err != null) {
+                    Toast.makeText(this, err, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        btnNoRootAdbExport.setOnClickListener {
+            NoRootSetupHelper.exportAndShowAdbDialog(this, lifecycleScope)
+        }
+
+        btnNoRootContinue.setOnClickListener {
+            NoRootController.setOperationCategory(applicationContext, BackendCategory.NO_ROOT)
+            getSharedPreferences("AppConfig", Context.MODE_PRIVATE)
+                .edit().putBoolean("SETUP_COMPLETED", true).apply()
+            goToMain()
+        }
+    }
+
+    private fun refreshNoRootStatus() {
+        if (!uiInitialized) return
+        val helper = PassThroughHelperClient.queryStatus(this)
+        val shizukuReady = ShizukuManager.hasShizukuPermission()
+        val helperReady = helper.installed && helper.providerReachable && helper.canWrite
+
+        tvNoRootSetupStatus.text = when {
+            helperReady -> getString(R.string.no_root_switch_subtitle_ready_helper)
+            helper.installed && helper.needsUnstop -> getString(R.string.no_root_switch_subtitle_needs_unstop)
+            helper.installed && !helper.canWrite -> getString(R.string.no_root_switch_subtitle_needs_perm)
+            shizukuReady -> getString(R.string.no_root_switch_subtitle_ready_shizuku)
+            else -> getString(R.string.no_root_switch_subtitle_needs_setup)
+        }
+        val setupVisibility = if (helperReady) View.GONE else View.VISIBLE
+        layoutNoRootSetupActions.visibility = setupVisibility
+        tvNoRootSetupDesc.visibility = setupVisibility
+        btnNoRootContinue.visibility = if (helperReady || shizukuReady) View.VISIBLE else View.GONE
     }
 
     private fun setRootSwitchState(checked: Boolean, enabled: Boolean) {

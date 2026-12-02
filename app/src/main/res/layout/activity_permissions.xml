@@ -159,6 +159,117 @@
                     android:textSize="15sp"
                     android:visibility="gone" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_no_root_setup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/no_root_setup_title"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/oneui_text_primary"
+                    android:textSize="@dimen/setup_item_title_size" />
+
+                <TextView
+                    android:id="@+id/tv_no_root_setup_desc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/no_root_setup_desc"
+                    android:textColor="@color/oneui_text_secondary"
+                    android:textSize="@dimen/setup_item_desc_size" />
+
+                <TextView
+                    android:id="@+id/tv_no_root_setup_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/no_root_switch_subtitle_needs_setup"
+                    android:textColor="@color/oneui_accent"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout
+                    android:id="@+id/layout_no_root_setup_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <Button
+                        android:id="@+id/btn_no_root_shizuku_install"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_oneui_primary_button"
+                        android:backgroundTint="@null"
+                        android:elevation="0dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/no_root_btn_shizuku_install"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oneui_accent_on"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/no_root_shizuku_hint"
+                        android:textColor="@color/oneui_text_tertiary"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btn_no_root_shizuku_direct"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_oneui_secondary_button"
+                        android:backgroundTint="@null"
+                        android:elevation="0dp"
+                        android:stateListAnimator="@null"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/no_root_btn_shizuku_direct"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/btn_no_root_adb_export"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_oneui_secondary_button"
+                        android:backgroundTint="@null"
+                        android:elevation="0dp"
+                        android:stateListAnimator="@null"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/no_root_btn_adb_export"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_no_root_continue"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_oneui_primary_button"
+                    android:backgroundTint="@null"
+                    android:elevation="0dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/no_root_btn_continue"
+                    android:textAllCaps="false"
+                    android:textColor="@color/oneui_accent_on"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

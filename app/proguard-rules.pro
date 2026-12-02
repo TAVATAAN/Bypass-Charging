@@ -16,6 +16,11 @@
     <init>();
 }
 
+# --- SHIZUKU & AIDL USER SERVICE ---
+-keep class rikka.shizuku.** { *; }
+-keep class com.tavataan.bypass.IShizukuBypassService** { *; }
+-keep class com.tavataan.bypass.ShizukuBypassService { *; }
+
 # Ignorar advertencias de librerías comunes
 -dontwarn android.content.**
 -dontwarn androidx.**

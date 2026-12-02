@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <permission
+        android:name="com.tavataan.bypass.helper.permission.WRITE_PASS_THROUGH"
+        android:protectionLevel="signature" />
+
+    <application
+        android:allowBackup="false"
+        android:hasCode="true"
+        android:label="Bypass Passthrough Helper">
+
+        <provider
+            android:name=".PassThroughHelperProvider"
+            android:authorities="com.tavataan.bypass.helper.provider"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="com.tavataan.bypass.helper.permission.WRITE_PASS_THROUGH" />
+    </application>
+</manifest>

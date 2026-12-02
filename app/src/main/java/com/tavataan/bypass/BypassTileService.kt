@@ -13,11 +13,19 @@ class BypassTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         RootHandler.init(applicationContext)
+        com.tavataan.bypass.backend.NoRootController.init(applicationContext)
         if (toggleJob?.isActive == true) return
         refreshJob?.cancel()
         refreshJob = serviceScope.launch {
-            RootHandler.syncAndSanitizeState()
-            val active = RootHandler.getBypassState()
+            val active = if (com.tavataan.bypass.backend.NoRootController.getOperationCategory(applicationContext) ==
+                com.tavataan.bypass.backend.BackendCategory.NO_ROOT
+            ) {
+                com.tavataan.bypass.backend.NoRootController.enforceBatteryFloorIfNeeded(applicationContext)
+                com.tavataan.bypass.backend.NoRootController.readPassThroughUnprivileged(applicationContext)
+            } else {
+                RootHandler.syncAndSanitizeState()
+                RootHandler.getBypassState()
+            }
             updateTileVisuals(active)
             BypassWidgetProvider.renderAll(applicationContext, active)
         }
@@ -26,27 +34,50 @@ class BypassTileService : TileService() {
     override fun onClick() {
         super.onClick()
         RootHandler.init(applicationContext)
+        com.tavataan.bypass.backend.NoRootController.init(applicationContext)
         if (toggleJob?.isActive == true) return
         refreshJob?.cancel()
         updateTileVisuals(null)
         toggleJob = serviceScope.launch {
-            val result = RootHandler.toggleBypass()
-            updateTileVisuals(result.active)
-            BypassWidgetProvider.renderAll(applicationContext, result.active)
-            val blocked = result.blockedReason
-            val (message, duration) = when {
-                blocked != null -> RootHandler.formatActivationBlockMessage(
-                    context = applicationContext,
-                    targetMode = RootHandler.resolveShortcutMode(),
-                    reason = blocked,
-                    batteryPercent = result.batteryPercent,
-                    includeShortcutFallbackHint = true
-                ) to Toast.LENGTH_LONG
-                !result.success -> getString(R.string.tile_error_root) to Toast.LENGTH_SHORT
-                result.active == true -> getString(R.string.bypass_activated) to Toast.LENGTH_SHORT
-                else -> getString(R.string.bypass_deactivated) to Toast.LENGTH_SHORT
+            if (com.tavataan.bypass.backend.NoRootController.getOperationCategory(applicationContext) ==
+                com.tavataan.bypass.backend.BackendCategory.NO_ROOT
+            ) {
+                val res = com.tavataan.bypass.backend.NoRootController.togglePassThrough(applicationContext)
+                updateTileVisuals(res.active)
+                BypassWidgetProvider.renderAll(applicationContext, res.active)
+                val blocked = res.blockedReason
+                val (message, duration) = when {
+                    blocked != null -> RootHandler.formatActivationBlockMessage(
+                        context = applicationContext,
+                        targetMode = RootHandler.BypassMode.PASS_THROUGH,
+                        reason = blocked,
+                        batteryPercent = res.batteryPercent,
+                        includeShortcutFallbackHint = false
+                    ) to Toast.LENGTH_LONG
+                    !res.success -> (res.errorMessage ?: getString(R.string.no_root_error_executor)) to Toast.LENGTH_LONG
+                    res.active == true -> getString(R.string.bypass_activated) to Toast.LENGTH_SHORT
+                    else -> getString(R.string.bypass_deactivated) to Toast.LENGTH_SHORT
+                }
+                Toast.makeText(applicationContext, message, duration).show()
+            } else {
+                val result = RootHandler.toggleBypass()
+                updateTileVisuals(result.active)
+                BypassWidgetProvider.renderAll(applicationContext, result.active)
+                val blocked = result.blockedReason
+                val (message, duration) = when {
+                    blocked != null -> RootHandler.formatActivationBlockMessage(
+                        context = applicationContext,
+                        targetMode = RootHandler.resolveShortcutMode(),
+                        reason = blocked,
+                        batteryPercent = result.batteryPercent,
+                        includeShortcutFallbackHint = true
+                    ) to Toast.LENGTH_LONG
+                    !result.success -> getString(R.string.tile_error_root) to Toast.LENGTH_SHORT
+                    result.active == true -> getString(R.string.bypass_activated) to Toast.LENGTH_SHORT
+                    else -> getString(R.string.bypass_deactivated) to Toast.LENGTH_SHORT
+                }
+                Toast.makeText(applicationContext, message, duration).show()
             }
-            Toast.makeText(applicationContext, message, duration).show()
         }
     }
 

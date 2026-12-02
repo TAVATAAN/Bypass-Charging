@@ -18,9 +18,17 @@ class BypassWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val appContext = context.applicationContext
         RootHandler.init(appContext)
+        com.tavataan.bypass.backend.NoRootController.init(appContext)
         receiveAsync {
-            RootHandler.syncAndSanitizeState()
-            val active = RootHandler.getBypassState()
+            val active = if (com.tavataan.bypass.backend.NoRootController.getOperationCategory(appContext) ==
+                com.tavataan.bypass.backend.BackendCategory.NO_ROOT
+            ) {
+                com.tavataan.bypass.backend.NoRootController.enforceBatteryFloorIfNeeded(appContext)
+                com.tavataan.bypass.backend.NoRootController.readPassThroughUnprivileged(appContext)
+            } else {
+                RootHandler.syncAndSanitizeState()
+                RootHandler.getBypassState()
+            }
             for (id in appWidgetIds) applyVisuals(appContext, appWidgetManager, id, active)
         }
     }
@@ -30,26 +38,55 @@ class BypassWidgetProvider : AppWidgetProvider() {
         if (intent.action == ACTION_TOGGLE) {
             val appContext = context.applicationContext
             RootHandler.init(appContext)
+            com.tavataan.bypass.backend.NoRootController.init(appContext)
             receiveAsync {
-                val result = RootHandler.toggleBypass()
-                renderAll(appContext, result.active)
-                android.service.quicksettings.TileService.requestListeningState(
-                    appContext, ComponentName(appContext, BypassTileService::class.java))
-                val blocked = result.blockedReason
-                val feedback = when {
-                    blocked != null -> RootHandler.formatActivationBlockMessage(
-                        context = appContext,
-                        targetMode = RootHandler.resolveShortcutMode(),
-                        reason = blocked,
-                        batteryPercent = result.batteryPercent,
-                        includeShortcutFallbackHint = true
-                    ) to Toast.LENGTH_LONG
-                    !result.success -> appContext.getString(R.string.tile_error_root) to Toast.LENGTH_SHORT
-                    else -> null
-                }
-                if (feedback != null) {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(appContext, feedback.first, feedback.second).show()
+                if (com.tavataan.bypass.backend.NoRootController.getOperationCategory(appContext) ==
+                    com.tavataan.bypass.backend.BackendCategory.NO_ROOT
+                ) {
+                    val res = com.tavataan.bypass.backend.NoRootController.togglePassThrough(appContext)
+                    renderAll(appContext, res.active)
+                    android.service.quicksettings.TileService.requestListeningState(
+                        appContext, ComponentName(appContext, BypassTileService::class.java)
+                    )
+                    val blocked = res.blockedReason
+                    val feedback = when {
+                        blocked != null -> RootHandler.formatActivationBlockMessage(
+                            context = appContext,
+                            targetMode = RootHandler.BypassMode.PASS_THROUGH,
+                            reason = blocked,
+                            batteryPercent = res.batteryPercent,
+                            includeShortcutFallbackHint = false
+                        ) to Toast.LENGTH_LONG
+                        !res.success -> (res.errorMessage ?: appContext.getString(R.string.no_root_error_executor)) to Toast.LENGTH_LONG
+                        else -> null
+                    }
+                    if (feedback != null) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(appContext, feedback.first, feedback.second).show()
+                        }
+                    }
+                } else {
+                    val result = RootHandler.toggleBypass()
+                    renderAll(appContext, result.active)
+                    android.service.quicksettings.TileService.requestListeningState(
+                        appContext, ComponentName(appContext, BypassTileService::class.java)
+                    )
+                    val blocked = result.blockedReason
+                    val feedback = when {
+                        blocked != null -> RootHandler.formatActivationBlockMessage(
+                            context = appContext,
+                            targetMode = RootHandler.resolveShortcutMode(),
+                            reason = blocked,
+                            batteryPercent = result.batteryPercent,
+                            includeShortcutFallbackHint = true
+                        ) to Toast.LENGTH_LONG
+                        !result.success -> appContext.getString(R.string.tile_error_root) to Toast.LENGTH_SHORT
+                        else -> null
+                    }
+                    if (feedback != null) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(appContext, feedback.first, feedback.second).show()
+                        }
                     }
                 }
             }

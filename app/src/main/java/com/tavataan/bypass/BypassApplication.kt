@@ -11,6 +11,7 @@ class BypassApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         RootHandler.init(this)
+        com.tavataan.bypass.backend.NoRootController.init(this)
         registerReceiver(
             powerDisconnectReceiver,
             IntentFilter(Intent.ACTION_POWER_DISCONNECTED),

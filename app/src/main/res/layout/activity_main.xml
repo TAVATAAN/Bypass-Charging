@@ -118,6 +118,260 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/card_operation_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_section_title"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="@dimen/shortcut_title_text_size" />
+                    <RadioGroup
+                        android:id="@+id/rg_operation_category"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical">
+                        <RadioButton
+                            android:id="@+id/rb_category_root"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:buttonTint="@color/oneui_accent"
+                            android:paddingVertical="6dp"
+                            android:text="@string/category_root_title"
+                            android:textColor="@color/oneui_text_primary"
+                            android:textSize="@dimen/shortcut_opt_text_size" />
+                        <RadioButton
+                            android:id="@+id/rb_category_no_root"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:buttonTint="@color/oneui_accent"
+                            android:paddingVertical="6dp"
+                            android:text="@string/category_no_root_title"
+                            android:textColor="@color/oneui_text_primary"
+                            android:textSize="@dimen/shortcut_opt_text_size" />
+                    </RadioGroup>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/card_no_root_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <FrameLayout
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="12dp"
+                            android:background="@drawable/bg_oneui_warning_icon_container">
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_oneui_warning"
+                                android:tint="@color/oneui_warning"
+                                android:contentDescription="@null" />
+                        </FrameLayout>
+                        <TextView
+                            android:id="@+id/tv_no_root_warning_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/no_root_pps_warning_title"
+                            android:textColor="@color/oneui_warning"
+                            android:textSize="@dimen/row_title_text_size" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_no_root_warning_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:lineSpacingMultiplier="1.15"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="@dimen/row_subtitle_text_size" />
+                    <Button
+                        android:id="@+id/btn_dismiss_no_root_warning"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="12dp"
+                        android:minWidth="0dp"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="18dp"
+                        android:background="@drawable/bg_oneui_secondary_button"
+                        android:backgroundTint="@null"
+                        android:elevation="0dp"
+                        android:stateListAnimator="@null"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/btn_dismiss_conflict"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="@dimen/shortcut_opt_text_size" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/card_no_root_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/card_padding"
+                    android:paddingVertical="@dimen/card_padding_vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="6dp"
+                        android:layout_marginBottom="9dp"
+                        android:text="@string/no_root_card_title"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/oneui_text_secondary"
+                        android:textSize="@dimen/row_subtitle_text_size" />
+
+                    <LinearLayout
+                        android:id="@+id/row_no_root_pass_through"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="82dp"
+                        android:background="@drawable/bg_oneui_row_feedback"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="11dp"
+                        android:paddingHorizontal="4dp">
+
+                        <FrameLayout
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="12dp"
+                            android:background="@drawable/bg_oneui_icon_container">
+                            <ImageView
+                                android:layout_width="23dp"
+                                android:layout_height="23dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_oneui_bolt"
+                                android:tint="@color/oneui_accent"
+                                android:contentDescription="@null" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:id="@+id/tv_no_root_label"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/no_root_switch_title"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/oneui_text_primary"
+                                android:textSize="@dimen/row_title_text_size" />
+                            <TextView
+                                android:id="@+id/tv_no_root_subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/no_root_switch_subtitle_needs_setup"
+                                android:textColor="@color/oneui_text_secondary"
+                                android:textSize="@dimen/row_subtitle_text_size" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_no_root_pass_through"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:contentDescription="@string/no_root_switch_title" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="7dp"
+                        android:background="@drawable/bg_oneui_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_no_root_keep_gb"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="72dp"
+                        android:background="@drawable/bg_oneui_row_feedback"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="10dp"
+                        android:paddingHorizontal="4dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/no_root_keep_gb_title"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/oneui_text_primary"
+                                android:textSize="@dimen/row_title_text_size" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:text="@string/no_root_keep_gb_desc"
+                                android:textColor="@color/oneui_text_secondary"
+                                android:textSize="@dimen/row_subtitle_text_size" />
+                        </LinearLayout>
+                        <Switch
+                            android:id="@+id/switch_no_root_keep_gb"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:contentDescription="@string/no_root_keep_gb_title" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_no_root_configure"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_oneui_secondary_button"
+                        android:backgroundTint="@null"
+                        android:elevation="0dp"
+                        android:stateListAnimator="@null"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/no_root_configure_btn"
+                        android:textAllCaps="false"
+                        android:textColor="@color/oneui_text_primary"
+                        android:textSize="@dimen/shortcut_opt_text_size" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/card_bypass"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

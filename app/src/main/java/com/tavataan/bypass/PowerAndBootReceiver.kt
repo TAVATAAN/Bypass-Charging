@@ -18,19 +18,33 @@ class PowerAndBootReceiver : BroadcastReceiver() {
         val action = intent?.action ?: return
         val appContext = context.applicationContext
         RootHandler.init(appContext)
+        com.tavataan.bypass.backend.NoRootController.init(appContext)
 
-        val shouldRun = when (action) {
+        val shouldRunRoot = when (action) {
             Intent.ACTION_BOOT_COMPLETED -> RootHandler.shouldCleanupOnBoot(appContext)
             Intent.ACTION_POWER_DISCONNECTED -> RootHandler.shouldCleanupOnDisconnect(appContext)
             else -> return
         }
-        if (!shouldRun) return
+        val shouldRunNoRoot = when (action) {
+            Intent.ACTION_BOOT_COMPLETED -> com.tavataan.bypass.backend.NoRootController.isNoRootSessionActive(appContext)
+            Intent.ACTION_POWER_DISCONNECTED -> com.tavataan.bypass.backend.NoRootController.shouldCleanupOnDisconnect(appContext)
+            else -> false
+        }
+        if (!shouldRunRoot && !shouldRunNoRoot) return
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 withTimeout(7500) {
-                    val active = RootHandler.cleanupAllBypass()
+                    val active = if (com.tavataan.bypass.backend.NoRootController.getOperationCategory(appContext) ==
+                        com.tavataan.bypass.backend.BackendCategory.NO_ROOT
+                    ) {
+                        com.tavataan.bypass.backend.NoRootController.cleanupOnDisconnect(appContext)
+                    } else if (shouldRunRoot) {
+                        RootHandler.cleanupAllBypass()
+                    } else {
+                        com.tavataan.bypass.backend.NoRootController.cleanupOnDisconnect(appContext)
+                    }
                     runCatching {
                         BypassWidgetProvider.renderAll(appContext, active)
                     }

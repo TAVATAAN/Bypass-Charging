@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+android {
+    namespace = 'com.tavataan.bypass.helper'
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.tavataan.bypass.helper"
+        minSdk = 21
+        targetSdk = 22
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    signingConfigs {
+        release {
+            def storePath = System.getenv("SIGNING_STORE_FILE") ?: localProps.getProperty("SIGNING_STORE_FILE", "mi_app.jks")
+            def resolvedStore = file(storePath).exists() ? file(storePath) : rootProject.file("app/${storePath}")
+            storeFile = resolvedStore
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: localProps.getProperty("SIGNING_STORE_PASSWORD", "")
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: localProps.getProperty("SIGNING_KEY_ALIAS", "")
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: localProps.getProperty("SIGNING_KEY_PASSWORD", "")
+
+            v1SigningEnabled = true
+            v2SigningEnabled = true
+            enableV3Signing = true
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.release
+            minifyEnabled = true
+            shrinkResources = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+}

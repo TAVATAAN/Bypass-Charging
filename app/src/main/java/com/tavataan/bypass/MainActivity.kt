@@ -1,5 +1,6 @@
 package com.tavataan.bypass
 
+import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Typeface
@@ -24,6 +25,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.tavataan.bypass.backend.BackendCategory
+import com.tavataan.bypass.backend.NoRootController
+import com.tavataan.bypass.backend.NoRootExecutor
+import com.tavataan.bypass.backend.PassThroughHelperClient
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -56,6 +61,22 @@ class MainActivity : ComponentActivity() {
     private lateinit var cardExternalConflict: LinearLayout
     private lateinit var tvConflictMessage: TextView
     private lateinit var btnDismissConflict: Button
+    private lateinit var rgOperationCategory: RadioGroup
+    private lateinit var rbCategoryRoot: RadioButton
+    private lateinit var rbCategoryNoRoot: RadioButton
+    private lateinit var cardNoRootWarning: LinearLayout
+    private lateinit var tvNoRootWarningTitle: TextView
+    private lateinit var tvNoRootWarningBody: TextView
+    private lateinit var btnDismissNoRootWarning: Button
+    private lateinit var cardNoRootControls: LinearLayout
+    private lateinit var rowNoRootPassThrough: View
+    private lateinit var tvNoRootLabel: TextView
+    private lateinit var tvNoRootSubtitle: TextView
+    private lateinit var switchNoRootPassThrough: Switch
+    private lateinit var rowNoRootKeepGb: View
+    private lateinit var switchNoRootKeepGb: Switch
+    private lateinit var btnNoRootConfigure: Button
+    private lateinit var cardBypass: LinearLayout
     private lateinit var rowPassThrough: View
     private lateinit var rowTestMode: View
     private lateinit var dividerBypassModes: View
@@ -79,6 +100,7 @@ class MainActivity : ComponentActivity() {
     private var lastBatteryPercent: Int? = null
     private var resumed = false
     private var updatingSwitches = false
+    private var updatingCategorySelection = false
     private var updatingShortcutSelection = false
     private var positiveColor: Int = 0
     private var negativeColor: Int = 0
@@ -90,9 +112,18 @@ class MainActivity : ComponentActivity() {
     private var docBulletColor: Int = 0
     private var docCodeColor: Int = 0
 
+    private val noRootStateListener: () -> Unit = {
+        runOnUiThread {
+            if (resumed && NoRootController.getOperationCategory(applicationContext) == BackendCategory.NO_ROOT) {
+                refreshNoRootUiSnapshot()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         RootHandler.init(applicationContext)
+        NoRootController.init(applicationContext)
         configureEdgeToEdge()
         setContentView(R.layout.activity_main)
 
@@ -116,6 +147,30 @@ class MainActivity : ComponentActivity() {
             updateConflictBanner()
         }
 
+        rgOperationCategory = findViewById(R.id.rg_operation_category)
+        rbCategoryRoot = findViewById(R.id.rb_category_root)
+        rbCategoryNoRoot = findViewById(R.id.rb_category_no_root)
+
+        cardNoRootWarning = findViewById(R.id.card_no_root_warning)
+        tvNoRootWarningTitle = findViewById(R.id.tv_no_root_warning_title)
+        tvNoRootWarningBody = findViewById(R.id.tv_no_root_warning_body)
+        btnDismissNoRootWarning = findViewById(R.id.btn_dismiss_no_root_warning)
+        btnDismissNoRootWarning.setOnClickListener {
+            NoRootController.dismissPpsWarning()
+            NoRootController.dismissExternalGameBoosterNotice()
+            updateNoRootWarningBanner()
+        }
+
+        cardNoRootControls = findViewById(R.id.card_no_root_controls)
+        rowNoRootPassThrough = findViewById(R.id.row_no_root_pass_through)
+        tvNoRootLabel = findViewById(R.id.tv_no_root_label)
+        tvNoRootSubtitle = findViewById(R.id.tv_no_root_subtitle)
+        switchNoRootPassThrough = findViewById(R.id.switch_no_root_pass_through)
+        rowNoRootKeepGb = findViewById(R.id.row_no_root_keep_gb)
+        switchNoRootKeepGb = findViewById(R.id.switch_no_root_keep_gb)
+        btnNoRootConfigure = findViewById(R.id.btn_no_root_configure)
+
+        cardBypass = findViewById(R.id.card_bypass)
         rowPassThrough = findViewById(R.id.row_pass_through)
         rowTestMode = findViewById(R.id.row_test_mode)
         dividerBypassModes = findViewById(R.id.divider_bypass_modes)
@@ -158,6 +213,9 @@ class MainActivity : ComponentActivity() {
 
         bindModeRow(passThroughRowUi)
         bindModeRow(testModeRowUi)
+        bindNoRootControls()
+        bindCategorySelector()
+
         rgShortcutMode.setOnCheckedChangeListener { _, checkedId ->
             if (updatingShortcutSelection) return@setOnCheckedChangeListener
             val targetMode = if (checkedId == R.id.rb_shortcut_test_mode) {
@@ -169,24 +227,314 @@ class MainActivity : ComponentActivity() {
             refreshShortcutsFromSystem()
         }
 
+        applyCategoryVisibility()
         Toast.makeText(this, getString(R.string.tip_toast), Toast.LENGTH_LONG).show()
     }
 
     override fun onResume() {
         super.onResume()
         resumed = true
+        NoRootController.addListener(noRootStateListener)
+        ShizukuManager.addStateListener(noRootStateListener)
         if (toggleJob?.isActive != true) startMonitor()
     }
 
     override fun onPause() {
         resumed = false
+        NoRootController.removeListener(noRootStateListener)
+        ShizukuManager.removeStateListener(noRootStateListener)
         monitorJob?.cancel()
         monitorJob = null
         super.onPause()
     }
 
+    private fun bindCategorySelector() {
+        updatingCategorySelection = true
+        try {
+            if (NoRootController.getOperationCategory(applicationContext) == BackendCategory.NO_ROOT) {
+                rbCategoryNoRoot.isChecked = true
+            } else {
+                rbCategoryRoot.isChecked = true
+            }
+        } finally {
+            updatingCategorySelection = false
+        }
+
+        rgOperationCategory.setOnCheckedChangeListener { _, checkedId ->
+            if (updatingCategorySelection) return@setOnCheckedChangeListener
+            val target = if (checkedId == R.id.rb_category_no_root) {
+                BackendCategory.NO_ROOT
+            } else {
+                BackendCategory.ROOT
+            }
+            NoRootController.setOperationCategory(applicationContext, target)
+            applyCategoryVisibility()
+            startMonitor()
+        }
+    }
+
+    private fun applyCategoryVisibility() {
+        val isNoRoot = NoRootController.getOperationCategory(applicationContext) == BackendCategory.NO_ROOT
+        if (isNoRoot) {
+            cardBypass.visibility = View.GONE
+            cardShortcutMode.visibility = View.GONE
+            cardExternalConflict.visibility = View.GONE
+            cardNoRootControls.visibility = View.VISIBLE
+            updateDetailsCard(RootHandler.Capabilities(hasPassThrough = true, hasTestMode = false))
+            updateNoRootWarningBanner()
+        } else {
+            cardNoRootControls.visibility = View.GONE
+            cardNoRootWarning.visibility = View.GONE
+            cardBypass.visibility = View.VISIBLE
+            val caps = RootHandler.getCachedCapabilities()
+            if (caps != null) {
+                applyCapabilities(caps)
+            } else {
+                updateDetailsCard(null)
+            }
+            updateConflictBanner()
+        }
+    }
+
+    private fun bindNoRootControls() {
+        updatingSwitches = true
+        try {
+            switchNoRootKeepGb.isChecked = NoRootController.isKeepActiveAgainstGameBooster(applicationContext)
+        } finally {
+            updatingSwitches = false
+        }
+
+        switchNoRootKeepGb.setOnCheckedChangeListener { _, checked ->
+            if (updatingSwitches) return@setOnCheckedChangeListener
+            NoRootController.setKeepActiveAgainstGameBooster(applicationContext, checked)
+        }
+        rowNoRootKeepGb.setOnClickListener {
+            switchNoRootKeepGb.toggle()
+        }
+
+        switchNoRootPassThrough.setOnCheckedChangeListener { buttonView, checked ->
+            if (updatingSwitches) return@setOnCheckedChangeListener
+            val battery = NoRootController.readBatterySnapshot(applicationContext)
+            val currentActive = NoRootController.readPassThroughUnprivileged(applicationContext)
+            val block = NoRootController.evaluateActivationBlock(checked, currentActive, battery)
+            if (checked && block != null) {
+                updatingSwitches = true
+                try {
+                    buttonView.isChecked = false
+                    buttonView.jumpDrawablesToCurrentState()
+                } finally {
+                    updatingSwitches = false
+                }
+                showBlockedToast(RootHandler.BypassMode.PASS_THROUGH, block, battery.batteryPercent)
+                return@setOnCheckedChangeListener
+            }
+            toggleNoRootPassThrough(checked)
+        }
+        rowNoRootPassThrough.setOnClickListener {
+            if (toggleJob?.isActive == true) return@setOnClickListener
+            switchNoRootPassThrough.toggle()
+        }
+
+        btnNoRootConfigure.setOnClickListener {
+            showNoRootSetupMenuDialog()
+        }
+    }
+
+    private fun showNoRootSetupMenuDialog() {
+        val options = arrayOf(
+            getString(R.string.no_root_btn_shizuku_install),
+            getString(R.string.no_root_btn_shizuku_direct),
+            getString(R.string.no_root_btn_adb_export),
+            getString(R.string.no_root_btn_write_settings)
+        )
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(R.string.no_root_setup_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        btnNoRootConfigure.isEnabled = false
+                        btnNoRootConfigure.setText(R.string.no_root_helper_installing)
+                        NoRootSetupHelper.installHelperViaShizuku(this, lifecycleScope) { ok, msg ->
+                            btnNoRootConfigure.isEnabled = true
+                            btnNoRootConfigure.setText(R.string.no_root_configure_btn)
+                            showToastMessage(msg)
+                            refreshNoRootUiSnapshot()
+                        }
+                    }
+                    1 -> NoRootSetupHelper.enableDirectShizuku(this) { ok, err ->
+                        if (ok) {
+                            showToastMessage(getString(R.string.no_root_switch_subtitle_ready_shizuku))
+                            refreshNoRootUiSnapshot()
+                        } else if (err != null) {
+                            showToastMessage(err)
+                        }
+                    }
+                    2 -> NoRootSetupHelper.exportAndShowAdbDialog(this, lifecycleScope)
+                    3 -> NoRootSetupHelper.openHelperWriteSettings(this)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun toggleNoRootPassThrough(enable: Boolean) {
+        if (toggleJob?.isActive == true) return
+        switchNoRootPassThrough.isEnabled = false
+        toggleJob = lifecycleScope.launch {
+            try {
+                val res = NoRootController.setPassThrough(applicationContext, enable)
+                refreshNoRootUiSnapshot()
+                if (res.blockedReason != null) {
+                    showBlockedToast(RootHandler.BypassMode.PASS_THROUGH, res.blockedReason, res.batteryPercent)
+                } else if (!res.success) {
+                    showToastMessage(res.errorMessage ?: getString(R.string.no_root_error_executor))
+                }
+            } finally {
+                switchNoRootPassThrough.isEnabled = true
+            }
+        }
+    }
+
     private fun startMonitor() {
         monitorJob?.cancel()
+        if (NoRootController.getOperationCategory(applicationContext) == BackendCategory.NO_ROOT) {
+            startNoRootMonitor()
+        } else {
+            startRootMonitor()
+        }
+    }
+
+    private fun startNoRootMonitor() {
+        monitorJob = lifecycleScope.launch {
+            val compat = NoRootController.checkCompatibility(applicationContext)
+            if (!compat.supported) {
+                tvNoRootLabel.alpha = 0.5f
+                switchNoRootPassThrough.isEnabled = false
+                tvNoRootSubtitle.setTextColor(warningColor)
+                tvNoRootSubtitle.text = getString(R.string.no_root_switch_subtitle_unsupported)
+                return@launch
+            }
+
+            while (isActive) {
+                NoRootController.enforceBatteryFloorIfNeeded(applicationContext)
+                refreshNoRootUiSnapshot()
+                delay(1000)
+            }
+        }
+    }
+
+    private fun refreshNoRootUiSnapshot() {
+        val battery = NoRootController.readBatterySnapshot(applicationContext)
+        lastBatteryPercent = battery.batteryPercent
+
+        val pct = battery.batteryPercent
+        textHealth.text = if (pct != null) {
+            getString(R.string.health_unavailable_no_root, pct)
+        } else {
+            getString(R.string.health_placeholder)
+        }
+        textHealth.setTextColor(
+            when {
+                pct == null -> unavailableTextColor
+                pct >= NoRootController.MIN_BATTERY_PERCENT -> positiveColor
+                else -> warningColor
+            }
+        )
+
+        textCurrent.text = battery.currentMa?.let { getString(R.string.current_label, "$it mA") }
+            ?: getString(R.string.current_empty)
+        textCurrent.setTextColor(
+            when {
+                battery.currentMa == null -> unavailableTextColor
+                battery.currentMa < 0 -> negativeColor
+                else -> positiveColor
+            }
+        )
+
+        val active = NoRootController.readPassThroughUnprivileged(applicationContext)
+        val helper = PassThroughHelperClient.queryStatus(applicationContext)
+        val shizukuReady = ShizukuManager.hasShizukuPermission()
+        val helperReady = helper.installed && helper.providerReachable && helper.canWrite
+        btnNoRootConfigure.visibility = if (helperReady) View.GONE else View.VISIBLE
+        val executorReady = helperReady || shizukuReady
+        val blockReason = if (active == false) {
+            NoRootController.evaluateActivationBlock(enable = true, currentActive = false, battery = battery)
+        } else {
+            null
+        }
+
+        updatingSwitches = true
+        try {
+            if (active != null) {
+                switchNoRootPassThrough.isChecked = active
+            }
+            switchNoRootPassThrough.isEnabled = active != null && executorReady
+        } finally {
+            updatingSwitches = false
+        }
+
+        when {
+            !executorReady -> {
+                tvNoRootLabel.alpha = 0.6f
+                tvNoRootSubtitle.setTextColor(warningColor)
+                tvNoRootSubtitle.text = when {
+                    helper.installed && helper.needsUnstop -> getString(R.string.no_root_switch_subtitle_needs_unstop)
+                    helper.installed && !helper.canWrite -> getString(R.string.no_root_switch_subtitle_needs_perm)
+                    else -> getString(R.string.no_root_switch_subtitle_needs_setup)
+                }
+            }
+            active == false && blockReason != null -> {
+                tvNoRootLabel.alpha = 0.55f
+                tvNoRootSubtitle.setTextColor(warningColor)
+                tvNoRootSubtitle.text = formatInlineBlockSubtitle(blockReason, battery.batteryPercent)
+            }
+            active == true -> {
+                tvNoRootLabel.alpha = 1f
+                val stabilized = NoRootController.updateStabilizationState(active, battery)
+                if (!stabilized) {
+                    tvNoRootSubtitle.setTextColor(warningColor)
+                    tvNoRootSubtitle.text = getString(R.string.pass_through_subtitle_adjusting)
+                } else {
+                    tvNoRootSubtitle.setTextColor(positiveColor)
+                    tvNoRootSubtitle.text = getString(R.string.pass_through_subtitle_bypass_active)
+                }
+            }
+            else -> {
+                tvNoRootLabel.alpha = 1f
+                tvNoRootSubtitle.setTextColor(defaultSubtitleColor)
+                tvNoRootSubtitle.text = if (helperReady && NoRootController.getExecutorMode(applicationContext) != NoRootExecutor.SHIZUKU) {
+                    getString(R.string.no_root_switch_subtitle_ready_helper)
+                } else {
+                    getString(R.string.no_root_switch_subtitle_ready_shizuku)
+                }
+            }
+        }
+        updateNoRootWarningBanner()
+    }
+
+    private fun updateNoRootWarningBanner() {
+        if (NoRootController.getOperationCategory(applicationContext) != BackendCategory.NO_ROOT) {
+            cardNoRootWarning.visibility = View.GONE
+            return
+        }
+        when {
+            NoRootController.ppsWarningActive -> {
+                cardNoRootWarning.visibility = View.VISIBLE
+                tvNoRootWarningTitle.text = getString(R.string.no_root_pps_warning_title)
+                tvNoRootWarningBody.text = getString(R.string.no_root_pps_warning_body)
+            }
+            NoRootController.externalGameBoosterResetDetected -> {
+                cardNoRootWarning.visibility = View.VISIBLE
+                tvNoRootWarningTitle.text = getString(R.string.no_root_gb_notice_title)
+                tvNoRootWarningBody.text = getString(R.string.no_root_gb_notice_body)
+            }
+            else -> {
+                cardNoRootWarning.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun startRootMonitor() {
         monitorJob = lifecycleScope.launch {
             if (!RootHandler.isRootGranted()) {
                 startActivity(Intent(this@MainActivity, PermissionsActivity::class.java).apply {

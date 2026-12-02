@@ -148,4 +148,50 @@
     <string name="conflict_banner_body_pkg">%1$s changed the pass_through setting back to 0. Open that app and disable its Pass-Through / per-app charging control to stop this conflict.</string>
     <string name="conflict_banner_body_unknown">Another app or external process changed the pass_through setting back to 0 while Native mode was active.</string>
     <string name="btn_dismiss_conflict">Got it</string>
+
+    <string name="category_section_title">Operation mode</string>
+    <string name="category_root_title">Root (KernelSU / Magisk)</string>
+    <string name="category_root_desc">Full control over One UI Native mode (with Game Tools pause) and Kernel Sysfs mode.</string>
+    <string name="category_no_root_title">No-Root (Samsung Native Passthrough)</string>
+    <string name="category_no_root_desc">Uses Samsung pass_through without root via targetSdk 22 Helper APK or Shizuku.</string>
+
+    <string name="no_root_setup_title">No-Root Setup (Samsung)</string>
+    <string name="no_root_setup_desc">Enable Bypass Charging without root using Shizuku or a one-time ADB command.</string>
+    <string name="no_root_btn_shizuku_install">1-Tap Persistent Setup (via Shizuku)</string>
+    <string name="no_root_btn_shizuku_direct">Use Direct Shizuku Mode</string>
+    <string name="no_root_btn_adb_export">Export Helper APK &amp; ADB Guide</string>
+    <string name="no_root_btn_write_settings">Open Helper Write Settings Permission</string>
+    <string name="no_root_btn_continue">Continue in No-Root Mode</string>
+    <string name="no_root_shizuku_hint">Once installed, the Helper APK survives reboots and you can stop or uninstall Shizuku.</string>
+
+    <string name="no_root_card_title">No-Root · Samsung Native Passthrough</string>
+    <string name="no_root_switch_title">Native Passthrough (No-Root)</string>
+    <string name="no_root_switch_subtitle_ready_helper">Persistent Helper APK active · Survives reboots</string>
+    <string name="no_root_switch_subtitle_ready_shizuku">Direct Shizuku UserService active (UID 2000)</string>
+    <string name="no_root_switch_subtitle_needs_setup">Setup required (Helper APK or Shizuku)</string>
+    <string name="no_root_switch_subtitle_needs_unstop">Helper installed · Needs unstop or Shizuku</string>
+    <string name="no_root_switch_subtitle_needs_perm">Helper installed · Grant WRITE_SETTINGS</string>
+    <string name="no_root_switch_subtitle_unsupported">Unsupported firmware or non-Samsung device</string>
+    <string name="no_root_keep_gb_title">Keep active against Game Booster</string>
+    <string name="no_root_keep_gb_desc">Automatically re-enables pass_through if Game Tools resets it when closing a game.</string>
+    <string name="no_root_configure_btn">Configure Helper / Shizuku</string>
+    <string name="no_root_error_executor">No-Root executor not ready. Configure Helper APK or Shizuku.</string>
+
+    <string name="no_root_pps_warning_title">USB-PD PPS charger required</string>
+    <string name="no_root_pps_warning_body">pass_through is enabled in system settings, but charging current remains high. Hardware bypass requires a wired USB-PD PPS charger (25 W+ recommended).</string>
+    <string name="no_root_gb_notice_title">Reset by Game Booster</string>
+    <string name="no_root_gb_notice_body">Game Tools (Game Booster) reset pass_through to 0 in the background. Enable \"Keep active against Game Booster\" if you want to maintain bypass outside games.</string>
+
+    <string name="no_root_adb_dialog_title">Persistent ADB Setup (No PC Shizuku)</string>
+    <string name="no_root_adb_exported_toast">Helper APK exported to %s</string>
+    <string name="no_root_adb_export_failed">Failed to export Helper APK to Downloads.</string>
+    <string name="no_root_adb_copy_cmd">Copy ADB commands</string>
+    <string name="no_root_adb_copied">ADB commands copied to clipboard.</string>
+    <string name="no_root_shizuku_not_installed">Shizuku is not installed.</string>
+    <string name="no_root_shizuku_not_running">Start the Shizuku service first, then try again.</string>
+    <string name="no_root_helper_install_success">Helper APK installed and activated. Shizuku is no longer needed!</string>
+    <string name="no_root_helper_install_failed">Helper install failed: %s</string>
+    <string name="no_root_helper_installing">Installing Helper…</string>
+    <string name="no_root_helper_install_pending_review">Helper installed. Accept Android\'s permission prompt if shown to activate it.</string>
+    <string name="health_unavailable_no_root">Battery: %d%% (No-Root)</string>
 </resources>
